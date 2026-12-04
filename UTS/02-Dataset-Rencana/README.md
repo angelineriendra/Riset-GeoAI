@@ -5,7 +5,7 @@
 |---|---|
 | Citra | Sentinel-2 L2A Harmonized (10 m) |
 | Area studi | TN Bromo Tengger Semeru (TNBTS) + buffer |
-| Periode | [isi tahun, misal 2024] |
+| Periode | 2025 |
 | Kelas | 2 kelas: Hutan / Non-hutan |
 | Platform | Google Earth Engine (GEE) |
 
@@ -29,4 +29,4 @@
 4. Potong menjadi patch (ukuran menyesuaikan input Prithvi-EO-2.0)
 
 ## Akses Data
-Data mentah tidak di-upload karena ukurannya besar. Link: [isi link Google Drive]
+Data mentah tidak di-upload karena ukurannya besar.
