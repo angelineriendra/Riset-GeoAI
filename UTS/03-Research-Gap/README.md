@@ -1,36 +1,40 @@
-# Research Gap
+# 03 — Research Gap
 
-## Topik
-Perbandingan foundation model **Prithvi-EO-2.0** dengan **U-Net ResNet-50** untuk klasifikasi
-tutupan hutan (Hutan / Non-hutan) dari citra Sentinel-2 di TN Bromo Tengger Semeru (TNBTS) + buffer
-dengan skenario data latih terbatas.
+## 1. Latar masalah
+- Deforestasi Indonesia tahun 2025 mencapai 433.751 ha, naik 66% dari tahun sebelumnya (Auriga Nusantara, 2026).
+- Di TNBTS, kehilangan tutupan pohon juga terjadi, termasuk kasus perambahan di Blok Gunung Kundi (Gakkum KLHK, 2024).
+- Pemantauan resmi nasional (SIMONTANA, KLHK) bekerja pada skala 1:250.000, sehingga perubahan kecil di tingkat lanskap sulit terlihat. Pemetaan per piksel 10 m dari Sentinel-2 berpotensi melengkapinya.
+- *Geospatial Foundation Model* (GFM) seperti Prithvi-EO-2.0 sudah dilatih awal pada jutaan citra satelit, tetapi apakah GFM benar-benar lebih baik daripada model segmentasi biasa masih belum konsisten di berbagai penelitian.
 
-## Penelitian Terkait
+## 2. Penelitian terdahulu
 
-| No | Penulis (Tahun) | Publikasi | Metode | Data & Lokasi | Hasil Utama | Kekurangan / Celah |
-|---|---|---|---|---|---|---|
-| 1 | Wiratama et al. (2025) | ISPRS Archives XLVIII-G-2025 (prosiding) | Prithvi-EO-1.0 (100M), Clay, U-Net++ (SE-ResNeXt) | 140 tile Sentinel-2 (2023–2024), Sumatra & Kalimantan, 12 kelas | mIoU: Clay 0,4819; U-Net++ 0,4073; Prithvi 0,3678. IoU kelas Forest: U-Net++ 0,6502; Prithvi 0,6317 | Masih Prithvi versi 1.0 dengan backbone dibekukan; citra dipilih visual dan label manual; dataran rendah; tanpa skenario data terbatas. Penulis menyarankan uji Prithvi 2.0 dan wilayah lain |
-| 2 | Szwarcman et al. (2024) | arXiv:2412.02732 (preprint) | Prithvi-EO-2.0 (300M/600M), ViT + embedding waktu dan lokasi | 4,2 juta sampel HLS 30 m, global | Mengungguli Prithvi-EO-1.0 sekitar 8% di GEO-Bench; butuh lebih sedikit data berlabel | Belum diuji khusus pada hutan pegunungan tropis Indonesia |
-| 3 | Kalinaki & Malik (2023) | Int. J. Applied Earth Observation and Geoinformation | FCD-AttResU-Net (U-Net + attention + residual) | Sentinel-2, hutan tropis | Mengungguli U-Net standar, Attention U-Net, DeepLabv3+, Deep Res-U-Net | Hanya keluarga CNN, tanpa pembanding foundation model |
-| 4 | Vo Quang et al. (2025) | Frontiers in Remote Sensing 6:1538808 | Random Forest, U-Net, SegNet, ResNet-UNet | Time series Sentinel-2, hutan terdegradasi Guinea | U-Net paling robust, dipakai menggantikan interpretasi visual | Lokasi Afrika; tanpa foundation model |
-| 5 | Venter et al. (2022) | Remote Sensing 14(16):4101 | Perbandingan peta global Dynamic World, WorldCover, Esri | Global, 10 m | Akurasi keseluruhan Esri 75%, DW 72%, WC 65%; kelas pohon/tree akurasi 81%; Esri dan DW sesuai baik untuk kelas pohon | Akurasi lokal bervariasi, sehingga label global perlu disaring (dasar test set Esri–DW) |
-| 6 | Brown et al. (2022) | Scientific Data 9:251 | Dynamic World, deep learning near real-time | Sentinel-2, global, 10 m | Peta LULC 9 kelas tersedia di GEE | Peta global, bukan model khusus lokasi |
+| Penelitian | Temuan utama | Dasar untuk penelitian ini |
+|---|---|---|
+| Wiratama dkk. (2025) | Pada klasifikasi tutupan lahan Sentinel-2 di Sumatra dan Kalimantan, Prithvi-EO-1.0 (*encoder* dibekukan) mendapat mIoU 0,37, kalah dari U-Net++ (0,41); Clay terbaik (0,48) | Celah: hasil Prithvi di Indonesia masih rendah dan belum memakai versi 2.0 dengan *fine-tuning* penuh |
+| Szwarcman dkk. (2024) | Prithvi-EO-2.0 unggul sekitar 8% dari versi 1.0 pada benchmark GEO-Bench | Alasan memilih Prithvi-EO-2.0 |
+| Jakubik dkk. (2023) | Prithvi tetap akurat walau label latih dikurangi sekitar 90% (IoU > 80% pada pemetaan banjir); selisih dengan U-Net kecil di wilayah yang sama | Dasar eksperimen data latih 10% vs 100% |
+| Corley dkk. (2026) | Model yang sama pada dataset yang sama bisa dilaporkan berbeda hingga 32 poin mIoU antarpaper karena protokol pelatihan tidak setara | Dasar protokol setara: semua model dilatih dengan pengaturan dan anggaran *tuning* yang sama |
+| Simumba dkk. (2025) — GEO-Bench-2 | Membekukan *encoder* menurunkan kinerja dan mengubah peringkat model | Alasan memakai *fine-tuning* penuh |
+| Herlawati & Handayanto (2024) | U-Net dan DeepLabV3+ dipakai untuk segmentasi tutupan lahan di Indonesia | Dasar U-Net sebagai pembanding CNN |
 
-## Celah Penelitian
-1. **Versi model**: penelitian di Indonesia (Wiratama et al., 2025) masih memakai Prithvi-EO-1.0 dan
-   menyarankan evaluasi Prithvi-EO-2.0.
-2. **Lokasi**: studi sebelumnya berada di dataran rendah Sumatra–Kalimantan; hutan pegunungan
-   (TNBTS) dengan topografi curam dan tutupan awan tinggi belum diuji.
-3. **Data latih terbatas**: belum ada perbandingan kestabilan foundation model vs CNN saat data
-   latih dikurangi (10%, 25%, 50%, 100%) untuk pemetaan hutan Indonesia.
-4. **Label objektif**: studi sebelumnya memakai pemilihan citra visual dan label manual; pemakaian
-   label peta global (Esri) dengan test set dari kesepakatan Esri–Dynamic World masih jarang.
+## 3. Celah penelitian
+1. **Wilayah dan tugas:** evaluasi Prithvi di Indonesia masih sedikit, dan yang ada memakai Prithvi-EO-1.0 dengan *encoder* dibekukan pada banyak kelas tutupan lahan. Belum ada evaluasi Prithvi-EO-2.0 untuk **segmentasi tutupan hutan per piksel**.
+2. **Keadilan perbandingan:** banyak penelitian GFM membandingkan model dengan pengaturan pelatihan yang berbeda, sehingga hasilnya sulit dipercaya.
+3. **Jumlah data:** keunggulan GFM yang paling sering diklaim adalah tetap baik dengan sedikit data latih, tetapi klaim ini belum diuji untuk hutan tropis pegunungan di Indonesia.
 
-## Kontribusi Penelitian
-- Evaluasi Prithvi-EO-2.0 vs U-Net ResNet-50 untuk klasifikasi Hutan / Non-hutan di TNBTS
-- Analisis kinerja pada skenario data latih terbatas
-- Alur pelabelan otomatis dan objektif berbasis peta global (Esri + Dynamic World) di Google Earth Engine
-- Peta tutupan hutan TNBTS (QGIS) dan visualisasi web (Flask)
+## 4. Novelty yang direncanakan
+Membandingkan Prithvi-EO-2.0 dengan model segmentasi CNN (U-Net ResNet-50) dan *transformer* (SegFormer) untuk segmentasi tutupan hutan per piksel di lanskap TNBTS, dengan **protokol setara** dan **jumlah data latih berbeda** (10% dan 100%).
 
-## Referensi Data
-- Karra, K. et al. (2021). Global land use/land cover with Sentinel-2 and deep learning. IGARSS 2021. (Esri 10m LULC)
+## 5. Batas klaim
+- Tidak mengklaim perbandingan *encoder* dibekukan vs *fine-tuning* sebagai hal baru (sudah dilakukan Jakubik dkk., 2023 dan GEO-Bench-2).
+- Jika Prithvi unggul atas SegFormer, kesimpulannya "lebih baik dari *transformer* segmentasi umum", bukan semata karena *pretraining* satelit, sebab arsitektur dan ukuran modelnya juga berbeda.
+
+## Referensi
+- Auriga Nusantara. (2026). *Status Deforestasi Indonesia 2025*. https://auriga.or.id/press_release/detail/65/status-deforestasi-indonesia-2025
+- Corley, I., dkk. (2026). No one knows the state of the art in geospatial foundation models. arXiv. https://arxiv.org/abs/2605.12678
+- Gakkum KLHK. (2024). Siaran pers perambahan kawasan Taman Nasional Bromo Tengger Semeru.
+- Herlawati, & Handayanto, R. T. (2024). Land cover segmentation of multispectral images using U-Net and DeeplabV3+ architecture. *Jurnal Ilmu Komputer dan Informasi*, 17(1), 89–96.
+- Jakubik, J., dkk. (2023). Foundation models for generalist geospatial artificial intelligence. arXiv. https://arxiv.org/abs/2310.18660
+- Simumba, N., dkk. (2025). GEO-Bench-2: From performance to capability, rethinking evaluation in geospatial AI. arXiv. https://arxiv.org/abs/2511.15658
+- Szwarcman, D., dkk. (2024). Prithvi-EO-2.0: A versatile multi-temporal foundation model for Earth observation applications. arXiv. https://arxiv.org/abs/2412.02732
+- Wiratama, W., dkk. (2025). Comparative analysis of fine-tuned foundation models for land cover classification using Sentinel-2 imagery, study area: Sumatra and Kalimantan, Indonesia. *ISPRS Archives*, XLVIII-G-2025, 1559–1564.
